@@ -1,0 +1,41 @@
+import { Application, Container } from "pixi.js";
+import { DESIGN } from "./config.js";
+
+async function boot() {
+  const app = new Application();
+
+  await app.init({
+    background: "#000000",
+    resizeTo: window,
+    antialias: true,
+    autoDensity: true,
+    resolution: Math.min(window.devicePixelRatio, 2),
+  });
+
+  document.getElementById("game").appendChild(app.canvas);
+
+  // Lets the PixiJS DevTools browser extension find the app.
+  globalThis.__PIXI_APP__ = app;
+
+  // Everything goes in here, laid out in DESIGN space (1920x1080).
+  const root = new Container();
+  app.stage.addChild(root);
+
+  // Scale root to fit the window and keep it centered.
+  const resize = () => {
+    const scale = Math.min(window.innerWidth / DESIGN.width, window.innerHeight / DESIGN.height);
+    root.scale.set(scale);
+    root.position.set(
+      (window.innerWidth - DESIGN.width * scale) / 2,
+      (window.innerHeight - DESIGN.height * scale) / 2
+    );
+  };
+  window.addEventListener("resize", resize);
+  resize();
+
+  app.ticker.add((ticker) => {
+    const dt = ticker.deltaMS / 1000;
+  });
+}
+
+boot();

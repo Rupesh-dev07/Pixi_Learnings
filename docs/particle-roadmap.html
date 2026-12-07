@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Particle Effects Roadmap · PixiJS v8</title>
+<style>
+  :root {
+    --bg: #0a0d18;
+    --panel: #111628;
+    --panel2: #161c33;
+    --line: #232b48;
+    --text: #e7e9f2;
+    --muted: #8d95ad;
+    --gold: #e8b64c;
+    --gold2: #ffd77a;
+    --cyan: #4fd1c5;
+    --pink: #f472b6;
+    --green: #4ade80;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 0.86em;
+    background: #1d2440;
+    color: #ffd99a;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  b { color: #fff; }
+  a { color: inherit; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 13, 24, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .in {
+    max-width: 1160px; margin: 0 auto; padding: 10px 24px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; letter-spacing: 0.3px; }
+  .brand span { color: var(--gold); }
+  .daynav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .daynav a {
+    text-decoration: none; font-size: 13px; padding: 4px 10px;
+    border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  }
+  .daynav a:hover { color: var(--text); border-color: var(--gold); }
+  .prog { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .bar { width: 160px; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .3s; }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 48px 0 24px; }
+  .hero h1 { font-size: 38px; line-height: 1.15; margin: 0 0 10px; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); max-width: 760px; margin: 0; font-size: 16px; }
+
+  .routine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 8px; }
+  .routine > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .routine .k { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); font-weight: 700; }
+  .routine .v { font-weight: 600; margin: 2px 0 4px; }
+  .routine .d { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+  /* ---------- schedule ---------- */
+  h2.sec { font-size: 22px; margin: 44px 0 14px; }
+  .schedule { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .sday {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    text-decoration: none; display: block; transition: border-color .2s, transform .2s;
+  }
+  .sday:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .sday .n { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .sday .t { font-weight: 600; margin: 2px 0 8px; font-size: 14px; }
+  .sday ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+  .sday li::before { content: "▸ "; color: var(--gold); }
+  .sday .p { margin-top: 10px; height: 5px; border-radius: 9px; background: var(--panel2); overflow: hidden; }
+  .sday .p i { display: block; height: 100%; width: 0; background: var(--green); transition: width .3s; }
+
+  /* ---------- pipeline strip ---------- */
+  .pipe { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pipe span {
+    font-size: 11.5px; padding: 4px 9px; border-radius: 6px;
+    background: var(--panel2); color: #5b6380; border: 1px solid var(--line);
+    position: relative;
+  }
+  .pipe span.on { background: rgba(232, 182, 76, 0.14); color: var(--gold2); border-color: rgba(232, 182, 76, 0.5); }
+  .pipe-big { margin-top: 6px; }
+  .pipe-big .stage {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+  }
+  .pipe-big .stage div {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; position: relative;
+  }
+  .pipe-big .stage div:not(:last-child)::after {
+    content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+    color: var(--gold); font-size: 13px; z-index: 1;
+  }
+  .pipe-big .stage b { display: block; font-size: 13px; color: var(--gold2); }
+  .pipe-big .stage small { color: var(--muted); font-size: 11.5px; line-height: 1.35; display: block; margin-top: 3px; }
+
+  /* ---------- day + cards ---------- */
+  .day { margin-top: 56px; scroll-margin-top: 70px; }
+  .dayhead { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 18px; }
+  .dayhead .n { font-size: 13px; font-weight: 800; color: #0a0d18; background: var(--gold); padding: 3px 10px; border-radius: 6px; letter-spacing: 1px; }
+  .dayhead h3 { margin: 0; font-size: 22px; }
+  .dayhead .goal { color: var(--muted); font-size: 14px; margin-left: auto; }
+
+  .fx {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; margin-bottom: 22px; scroll-margin-top: 70px;
+  }
+  .fx.complete { border-color: rgba(74, 222, 128, 0.55); }
+  .fxhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .num {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--gold), #b9832a); color: #1a1205; font-weight: 800; font-size: 17px;
+  }
+  .fx.complete .num { background: linear-gradient(135deg, var(--green), #1f9d55); }
+  .fxhead h3 { margin: 0; font-size: 21px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tags span { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: rgba(79, 209, 197, 0.12); color: var(--cyan); border: 1px solid rgba(79, 209, 197, 0.3); }
+  .count { margin-left: auto; font-size: 13px; color: var(--muted); }
+
+  .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  .preview { position: relative; }
+  .preview canvas {
+    width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 12px;
+    border: 1px solid var(--line); background: #0d1122;
+  }
+  .preview .cap { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .side h4, .cols h4 {
+    margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--gold);
+  }
+  .side p { margin: 0 0 14px; color: #cfd3e3; }
+
+  .cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; margin-top: 20px; }
+  ol.steps { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: s; }
+  ol.steps li {
+    counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+    padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+    transition: background .15s;
+  }
+  ol.steps li:hover { background: var(--panel2); }
+  ol.steps li .box {
+    width: 22px; height: 22px; border-radius: 6px; border: 2px solid #3a4468; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 1px;
+  }
+  ol.steps li .box::after { content: counter(s); }
+  ol.steps li.done .box { background: var(--green); border-color: var(--green); color: #062b14; }
+  ol.steps li.done .box::after { content: "✓"; font-size: 13px; }
+  ol.steps li.done .txt { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(141,149,173,.5); }
+  ol.steps li.done .txt code { opacity: .6; }
+
+  .boxes { display: flex; flex-direction: column; gap: 12px; }
+  .card { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel2); }
+  .card p { margin: 0; color: #cfd3e3; font-size: 14px; }
+  .card ul { margin: 2px 0 0; padding-left: 18px; color: #cfd3e3; font-size: 14px; }
+  .card.insight { border-color: rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.07); }
+  .card.insight h4 { color: var(--violet); }
+  .card.verify h4 { color: var(--cyan); }
+  .card.q { border-color: rgba(244, 114, 182, 0.4); background: rgba(244, 114, 182, 0.06); }
+  .card.q h4 { color: var(--pink); }
+  .card.done h4 { color: var(--green); }
+
+  .foot { margin-top: 60px; color: var(--muted); font-size: 13px; text-align: center; }
+  .reset { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  .reset:hover { color: var(--text); border-color: var(--pink); }
+
+  @media (max-width: 980px) {
+    .top, .cols { grid-template-columns: 1fr; }
+    .schedule { grid-template-columns: repeat(2, 1fr); }
+    .routine { grid-template-columns: repeat(2, 1fr); }
+    .pipe-big .stage { grid-template-columns: repeat(4, 1fr); }
+    .pipe-big .stage div::after { display: none; }
+    .dayhead .goal { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand">Particle <span>Roadmap</span></div>
+    <nav class="daynav" id="daynav"></nav>
+    <div class="prog"><span id="progtxt">0 / 0 steps</span><div class="bar"><i id="progbar"></i></div></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>9 particle effects · <span>2 per day</span> · 5 days</h1>
+    <p>Each card shows what the finished effect should look like, the steps to build it in PixiJS v8, the part of the engine it teaches you, and the interview questions you should be able to answer afterwards. Build everything in <code>Slot_Game_Base</code>. Click a step to tick it off; progress is saved in this browser.</p>
+
+    <div class="routine">
+      <div><div class="k">1 · Read</div><div class="v">5 min</div><div class="d">Watch the preview. Read the idea and the steps. Don't look up code yet.</div></div>
+      <div><div class="k">2 · Build</div><div class="v">60–90 min</div><div class="d">One step at a time. See each step on screen before moving to the next.</div></div>
+      <div><div class="k">3 · Verify</div><div class="v">15 min</div><div class="d">Spector.js for draw calls, Performance and Memory tabs for GC and leaks.</div></div>
+      <div><div class="k">4 · Explain</div><div class="v">10 min</div><div class="d">Answer the interview questions out loud, or write 5 lines in your notes.</div></div>
+    </div>
+  </section>
+
+  <h2 class="sec">The engine path every effect goes through</h2>
+  <div class="pipe-big"><div class="stage" id="bigpipe"></div></div>
+  <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Each card highlights the stages that effect makes you work with, so by Day 5 you will have touched all of them in real code.</p>
+
+  <h2 class="sec">Schedule</h2>
+  <div class="schedule" id="schedule"></div>
+
+  <div id="days"></div>
+
+  <div class="foot">
+    Previews are Canvas 2D mock-ups showing the target look and feel. You build the real ones in PixiJS.
+    &nbsp; <button class="reset" id="reset">Reset progress</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const STAGES = [
+  { id: "ticker", name: "Ticker", info: "rAF → dt → your update code → render" },
+  { id: "events", name: "Events", info: "pointer → hit-test tree → your handler" },
+  { id: "scene", name: "Scene graph", info: "containers, transforms, local ↔ global" },
+  { id: "instructions", name: "Instructions", info: "draw list, rebuilt when children change" },
+  { id: "pipes", name: "Render pipes", info: "sprite, graphics, mesh, particle, filter" },
+  { id: "batcher", name: "Batcher", info: "many sprites → one draw call" },
+  { id: "gpu", name: "GPU state", info: "blend mode, textures, render targets" },
+  { id: "shader", name: "Shaders", info: "vertex + fragment programs, uniforms" },
+];
+
+const DAYS = [
+  { n: 1, title: "The particle loop", goal: "Update → draw → kill, frame-rate independent", fx: [1, 2] },
+  { n: 2, title: "Memory & batching", goal: "Zero garbage, minimum draw calls", fx: [3, 4] },
+  { n: 3, title: "Motion: vectors & paths", goal: "Coordinate spaces, curves, constant speed", fx: [5, 6] },
+  { n: 4, title: "Systems & GPU", goal: "Config-driven emitters and your first shader", fx: [7, 8] },
+  { n: 5, title: "Orchestration + portfolio", goal: "Combine everything, ship a demo", fx: [9, 10] },
+];
+
+const FX = [
+  {
+    id: 1, title: "Coin Fountain", pv: "coin",
+    tags: ["Game loop", "dt", "Velocity & gravity"],
+    stages: ["ticker", "scene", "batcher"],
+    idea: "A particle is just <b>data + a sprite</b>. Every frame: update the data with simple physics, copy it onto the sprite, and remove it when it's done. Every effect in this roadmap is this loop with different rules.",
+    see: "Coins shoot up from the bottom center in a cone, flip as they fly, arc under gravity and fall off screen. A steady stream that never ends.",
+    steps: [
+      "Make <b>one</b> coin texture (your art, or a <code>Graphics</code> circle → <code>renderer.generateTexture()</code>). Every coin shares it.",
+      "Put a single coin <code>Sprite</code> (anchor 0.5) at bottom center. Confirm it renders.",
+      "Give it <code>vx, vy</code>. Each tick: <code>vy += gravity * dt</code>, then <code>x += vx * dt; y += vy * dt</code>. Watch one coin arc and tune gravity (~2000 px/s²) and speed.",
+      "Kill it when <code>y &gt; 1150</code>: <code>removeChild</code> + <code>destroy()</code> + remove from the array. Loop the array <b>backwards</b>.",
+      "Add the emitter: <code>timer += dt; while (timer &gt; 1 / rate) { spawn(); timer -= 1 / rate; }</code> at 40 coins/s.",
+      "Randomize: angle −90° ± 25°, speed 900–1400 px/s, scale 0.6–1.0, rotation speed ±5 rad/s.",
+      "Polish: fake 3D flip with <code>scale.x = Math.cos(t * flipSpeed)</code>; fade alpha in the last 20% of life.",
+    ],
+    insight: "All coins share one texture, so they go in <b>one batch = 1 draw call</b>, whether you have 10 or 1,000. But every <code>addChild</code> / <code>removeChild</code> marks the render group as <i>structure changed</i>, so Pixi rebuilds its instruction list that frame. You'll fix that in #3 with pooling.",
+    verify: [
+      "Log <code>coins.length</code>: it must stay stable, not grow forever.",
+      "Spector.js capture: all coins = 1 draw call.",
+      "DevTools → Performance → CPU 4× slowdown: the fountain still moves at the same speed.",
+    ],
+    questions: [
+      "Why multiply movement by <code>dt</code>? What happens on a 144 Hz monitor without it?",
+      "Why do 1,000 sprites with one texture cost about the same as 10?",
+    ],
+    done: "A steady fountain, a stable coin count, and the same speed at any frame rate.",
+  },
+  {
+    id: 2, title: "Click Burst", pv: "burst",
+    tags: ["Trigonometry", "Drag", "Easing"],
+    stages: ["ticker", "events", "scene"],
+    idea: "Spawn N particles at one point at once, spread evenly around a circle. Drag makes them shoot out fast and then slow down; they shrink and fade.",
+    see: "Click anywhere and a ring of sparks explodes outward, slows down and fades in under a second, with a quick shock ring. <b>Click the preview to try it.</b>",
+    steps: [
+      "Make the stage clickable: <code>app.stage.eventMode = \"static\"; app.stage.hitArea = app.screen</code>.",
+      "On <code>pointerdown</code>, get the point in your scaled root: <code>e.getLocalPosition(root)</code>.",
+      "Spawn 30 particles. Angle <code>a = i / N * Math.PI * 2</code> + small jitter; <code>vx = cos(a) * speed</code>, <code>vy = sin(a) * speed</code>, speed 300–700.",
+      "Drag that works at any frame rate: <code>v *= Math.pow(0.02, dt)</code> (keeps 2% of the speed per second). Compare it with <code>v *= 0.95</code> at 30 vs 144 fps.",
+      "Life 0.6–1.0 s. Normalized age <code>t = age / life</code>; <code>alpha = 1 - t</code>; scale through an easing curve.",
+      "Point each spark along its motion: <code>rotation = Math.atan2(vy, vx)</code>, with a stretched streak texture.",
+      "Add a flash ring that scales up and fades (one sprite, eased).",
+    ],
+    insight: "The <b>EventSystem</b> hit-tests the scene tree on every pointer event. A <code>hitArea</code> on the stage answers right away instead of testing every child. <code>getLocalPosition</code> uses the <b>inverse world transform</b> of your root, which is why the burst lands correctly even though the root is scaled.",
+    verify: [
+      "Resize the window: the burst still appears exactly under the cursor.",
+      "Lock to 30 fps (<code>app.ticker.maxFPS = 30</code>): the burst covers the same distance.",
+    ],
+    questions: [
+      "Why is <code>v *= 0.95</code> per frame wrong? How do you fix it?",
+      "Convert an angle to a direction, and a direction back to an angle (<code>atan2</code>).",
+    ],
+    done: "Bursts land on the click at any window size and look the same at 30 and 144 fps.",
+  },
+  {
+    id: 3, title: "Pooled Sparkles (10k)", pv: "sparkles",
+    tags: ["Object pooling", "Garbage collection", "ParticleContainer"],
+    stages: ["scene", "instructions", "pipes"],
+    idea: "Creating and destroying objects every frame feeds the garbage collector, which later pauses your game. Instead, create everything once and <b>reuse</b> it. For thousands of particles, use <code>ParticleContainer</code>, which skips most of the scene-graph work.",
+    see: "Thousands of sparkles twinkling across the screen at a smooth 60 fps, with a counter showing active vs pooled particles, and zero new objects per frame.",
+    steps: [
+      "<b>Build the bad version first</b>: 10k sprites with <code>new</code> / <code>destroy</code>. Record 5 s in the Performance tab and note the GC spikes and FPS.",
+      "Write a <code>Pool</code>: <code>get()</code> returns a free item (or creates one), <code>release(item)</code> resets it and puts it back.",
+      "Switch to v8 <code>ParticleContainer</code> + <code>Particle</code>: <code>new Particle({ texture, x, y })</code>, <code>container.addParticle(p)</code>.",
+      "Set <code>dynamicProperties</code> to only what changes (e.g. <code>position: true, color: true</code>). Everything else is uploaded once.",
+      "Remove allocations from the update loop: no <code>new</code>, no <code>{}</code>, no closures per frame. Remove dead particles by swapping them with the last one.",
+      "Add a stats overlay: FPS (<code>app.ticker.FPS</code>), active, pooled.",
+      "Compare Sprites vs ParticleContainer at 10k and 50k. Write the numbers down.",
+    ],
+    insight: "A normal Sprite goes through the scene graph, the transform update and the batcher every frame. <code>ParticleContainer</code> has its own render pipe: it skips the tree and uploads only the <b>dynamic</b> properties to the GPU. The trade-offs: one texture source (use an atlas), and no filters, masks or children per particle.",
+    verify: [
+      "Memory tab: the heap stays flat over 60 s, with no saw-tooth pattern.",
+      "Performance tab: no GC spikes while the effect runs.",
+    ],
+    questions: [
+      "What is object pooling, and why does it help the garbage collector?",
+      "When would you NOT use ParticleContainer?",
+    ],
+    done: "10k particles at 60 fps, flat memory, and numbers written down for both versions.",
+  },
+  {
+    id: 4, title: "Additive Fire", pv: "fire",
+    tags: ["Blend modes", "Batching", "Draw calls"],
+    stages: ["batcher", "gpu"],
+    idea: "Many soft, glowing blobs rise and change color over their life. With <b>additive blending</b>, overlapping particles add their light together, so the core gets brighter. That's what makes it look like fire instead of paper.",
+    see: "A flickering flame with a white-yellow core, orange body and red tips, and soft gray smoke drifting above it.",
+    steps: [
+      "Make one soft radial-gradient texture (white center → transparent edge).",
+      "Emit at the base: <code>vy</code> −150 to −300, a small random <code>vx</code>, and a slight upward acceleration.",
+      "Color over life: yellow → orange → red → dark. Lerp between the color stops using <code>t</code> and set <code>tint</code>.",
+      "Scale grows quickly, then shrinks; alpha fades out.",
+      "Set <code>blendMode = \"add\"</code> on the fire container.",
+      "Flicker: <code>vx += Math.sin(age * freq + seed) * amp * dt</code>.",
+      "<b>Experiment</b>: put normal-blend smoke in the same container as the fire and count draw calls in Spector. Then split smoke and fire into two containers and count again.",
+    ],
+    insight: "Blend mode is <b>GPU state</b>. The batcher can't change state in the middle of a batch, so every switch between normal and add <b>starts a new draw call</b>. Grouped by blend mode, you get 2 draw calls; interleaved, you get hundreds. Tint is free, because it's a per-vertex color inside the batch.",
+    verify: [
+      "Spector: fire + smoke = 2 draw calls.",
+      "Interleaved version: write down how many draw calls it produced.",
+    ],
+    questions: [
+      "What breaks a batch in Pixi?",
+      "Why does additive blending look like light?",
+    ],
+    done: "Convincing fire with smoke behind it, in 2 draw calls or fewer.",
+  },
+  {
+    id: 5, title: "Coins Fly to the Counter", pv: "tocounter",
+    tags: ["Vectors", "Bezier", "toGlobal / toLocal"],
+    stages: ["ticker", "scene"],
+    idea: "Coins burst out of a winning symbol, then swoop along a curve into the balance counter, which lives in a <b>different container</b>. The trick is converting positions between coordinate spaces, then moving along a bezier curve.",
+    see: "Coins pop out of a symbol, hang for a moment, then curve into the counter one after another. The counter punches and counts up on each hit.",
+    steps: [
+      "Start point: <code>symbol.toGlobal({ x: 0, y: 0 })</code> → <code>fxLayer.toLocal(point)</code>. Do the same for the counter (the target).",
+      "Phase 1, burst: random outward velocity with drag for ~0.3 s.",
+      "Phase 2, fly: a quadratic bezier from where the coin is (P0), through a control point (P1, above or beside), to the target (P2): <code>(1−t)²·P0 + 2(1−t)t·P1 + t²·P2</code>.",
+      "Ease <code>t</code> with an ease-in curve so coins speed up into the counter. Start each coin ~0.03 s after the previous one.",
+      "On arrival: return the coin to the pool, add to the balance, and scale-punch the counter.",
+      "Try the alternative, steering: <code>desired = normalize(target − pos) × maxSpeed; v += (desired − v) × k × dt</code>. Compare how it feels.",
+      "Resize the window while coins are flying: they must still land exactly on the counter.",
+    ],
+    insight: "Every container has a <b>world transform matrix</b>. <code>toGlobal</code> multiplies a point by it; <code>toLocal</code> multiplies by its inverse. Pixi updates these matrices during render, per render group, so read positions after layout, and recompute the target if the counter can move.",
+    verify: [
+      "Scale or move the counter's container: coins still hit it.",
+      "The pool count returns to full after each wave.",
+    ],
+    questions: [
+      "How do you move an object visually from one container to another?",
+      "Explain a quadratic bezier in one sentence.",
+    ],
+    done: "Coins land exactly on the counter at any screen size, and the counter updates as each coin arrives.",
+  },
+  {
+    id: 6, title: "Win-Line Tracer", pv: "tracer",
+    tags: ["Path following", "Event-driven FX"],
+    stages: ["ticker", "pipes"],
+    idea: "A glowing head travels along the win line through the centers of the winning symbols at a <b>constant speed</b>, leaving a spark trail. Each symbol reacts when the head reaches it.",
+    see: "On a 5×3 grid, a comet zig-zags through the winning symbols. Each one lights up and pops as the comet passes, with sparks trailing behind.",
+    steps: [
+      "Build the path: the cell centers of the winning positions, in FX-layer space.",
+      "Pre-compute each segment's length and the total length.",
+      "Move by distance: <code>d += speed * dt</code>, then find the segment containing <code>d</code> and lerp inside it. (Don't give each segment the same time; that changes the speed.)",
+      "Emit sparks by <b>distance traveled</b> (every ~8 px), not by time, so the trail is evenly spaced.",
+      "When <code>d</code> passes a point, fire an event → <code>symbol.playWin()</code>.",
+      "Optional ribbon: keep the last N head positions in a <code>MeshRope</code> with a glow texture.",
+      "Several lines: play them one after another, each returning a Promise.",
+    ],
+    insight: "Redrawing a <code>Graphics</code> line every frame forces Pixi to re-triangulate the shape and rebuild its geometry. A <code>MeshRope</code> or moving sprites only update numbers in a buffer, which is much cheaper.",
+    verify: [
+      "The head's speed is visibly constant on short and long segments.",
+      "Events fire exactly once per symbol.",
+    ],
+    questions: [
+      "How do you move at constant speed along a path with uneven segments?",
+      "Why is <code>graphics.clear()</code> + redraw every frame expensive?",
+    ],
+    done: "The head moves at constant speed, the trail is even, and each symbol reacts once.",
+  },
+  {
+    id: 7, title: "Fireworks with Sub-Emitters", pv: "fireworks",
+    tags: ["Emitter architecture", "Config-driven"],
+    stages: ["ticker", "instructions", "batcher"],
+    idea: "Stop hard-coding numbers. An <b>Emitter</b> reads a config (rate, life, speed, colors, gravity…). A particle can spawn <b>another emitter</b> when it dies: rocket → explosion → crackle.",
+    see: "Rockets climb with a trail, burst into colored spheres of sparks that fall and fade, and some sparks crackle into tiny white flashes.",
+    steps: [
+      "Define an <code>EmitterConfig</code>: <code>{ rate, burst, life: [min, max], speed: [min, max], angle, gravity, drag, colorOverLife, scaleOverLife, texture, onDeath }</code>.",
+      "Write an <code>Emitter</code> class that only reads the config. Use your pool from #3.",
+      "Rocket config: 1 particle, moving upward, that dies at the top of its arc (<code>vy &gt;= 0</code>).",
+      "Rocket trail: an emitter that follows the rocket and spawns by distance.",
+      "The rocket's <code>onDeath</code> starts a burst emitter at its position (~80 sparks in a sphere).",
+      "A spark's <code>onDeath</code> (30% chance) starts a tiny crackle emitter.",
+      "Move the configs to JSON and tweak values without touching code.",
+    ],
+    insight: "Dozens of emitters still render in a few draw calls if they share one container and one <b>texture atlas</b>. Different frames of the same atlas share one texture source, so the batch never breaks.",
+    verify: [
+      "Make a brand-new effect by changing only the config.",
+      "Spector: the whole show = 1–2 draw calls.",
+    ],
+    questions: [
+      "How would you design a reusable particle system?",
+      "Why do texture atlases matter for performance?",
+    ],
+    done: "The rocket → burst → crackle chain is driven entirely by config.",
+  },
+  {
+    id: 8, title: "Symbol Dissolve Shader", pv: "dissolve",
+    tags: ["GLSL", "Custom filters", "Uniforms"],
+    stages: ["pipes", "gpu", "shader"],
+    idea: "A noise texture decides which pixels vanish first. A <b>threshold</b> uniform goes from 0 to 1: pixels whose noise value is below it are discarded, and pixels just above it glow orange. Embers are added separately as CPU particles.",
+    see: "A symbol burns away in an irregular pattern with a glowing edge, and embers float up from the burning border.",
+    steps: [
+      "Make or download a grayscale noise texture and load it.",
+      "Create a v8 filter: <code>new Filter({ glProgram: GlProgram.from({ vertex, fragment }), resources: { dissolve: { uThreshold: { value: 0, type: \"f32\" } }, uNoise: noise.source } })</code>.",
+      "Fragment shader: sample the color and the noise; <code>if (n &lt; uThreshold) discard;</code> edge = <code>smoothstep(uThreshold, uThreshold + 0.05, n)</code>; mix from the edge color to the original color.",
+      "Animate <code>uThreshold</code> from 0 to 1 with GSAP.",
+      "Embers: emit particles at random points on the symbol, more as the threshold rises.",
+      "Compare a filter on each symbol vs one filter on a shared container (Spector + FPS).",
+      "Bonus: do it as a <code>Mesh</code> with a custom shader, which needs no extra render pass.",
+    ],
+    insight: "A <b>Filter</b> renders the object into an off-screen texture, runs your fragment shader over a quad, then draws the result back. That's an extra render pass, a texture switch and a batch break, for every filtered object. A Mesh with its own shader draws directly.",
+    verify: [
+      "The edge glow follows the dissolve smoothly.",
+      "Count render passes in Spector for 1 vs 15 filtered symbols.",
+    ],
+    questions: [
+      "Vertex vs fragment shader: what runs where?",
+      "What is a uniform? Why are filters expensive?",
+    ],
+    done: "A smooth dissolve with a glowing edge, driven by one tweened uniform.",
+  },
+  {
+    id: 9, title: "Big Win Sequence", pv: "bigwin",
+    tags: ["GSAP timelines", "State machine", "Orchestration"],
+    stages: ["ticker", "instructions", "pipes", "batcher", "shader"],
+    idea: "All the previous effects, played as one show. A <b>timeline</b> with labeled phases drives them, and a <b>state machine</b> tracks where you are. Everything can be skipped and cleans up after itself.",
+    see: "The screen dims, a flash and shockwave play, \"BIG WIN\" slams in, coins rain, and the counter rolls up through BIG → MEGA → EPIC with fireworks at each tier, then everything fades. <b>Click the preview to skip.</b>",
+    steps: [
+      "States: <code>IDLE → INTRO → COUNTING → TIER_UP → OUTRO → IDLE</code>.",
+      "One GSAP timeline with labels: <code>intro</code>, <code>count</code>, <code>tier2</code>, <code>tier3</code>, <code>outro</code>.",
+      "Intro: dim overlay, white flash, and a shockwave ring (or a <code>DisplacementFilter</code> on an expanding ring).",
+      "Title: <code>BitmapText</code> slams in from scale 3 → 1 with <code>back.out</code>; shake the root.",
+      "Counter: tween a number object, and set the BitmapText text in <code>onUpdate</code>. Tier thresholds trigger a new title + fireworks (#7).",
+      "Coins: reuse #1 and #5, tied to the counter amount.",
+      "Skip: on click, jump to <code>outro</code>, release the pools and remove filters. Return a Promise so the game flow can <code>await</code> it.",
+    ],
+    insight: "<code>Text</code> redraws a hidden canvas and re-uploads a texture <b>every time it changes</b>, which is terrible for a rolling counter. <code>BitmapText</code> uses glyphs from an atlas, so it batches like sprites. Full-screen filters cost something for every pixel, so keep them short.",
+    verify: [
+      "Run it 20 times: memory and pool counts return to where they started.",
+      "Skip at any moment: no leftover tweens or particles.",
+    ],
+    questions: [
+      "How do you structure a win presentation?",
+      "How do you make an animation skippable without leaks?",
+    ],
+    done: "The full sequence plays, can be skipped at any time, and leaks nothing after 20 runs.",
+  },
+  {
+    id: 10, title: "Capstone: Demo Page", pv: null,
+    tags: ["Portfolio", "Stats overlay"],
+    stages: ["ticker", "events", "scene", "instructions", "pipes", "batcher", "gpu", "shader"],
+    idea: "Interviewers remember what they can <b>click</b>. Put all 9 effects on one page with a live stats overlay, deploy it, and document what each effect taught you.",
+    see: "One page with a button for each effect, and an overlay showing FPS, active particles and pooled particles.",
+    steps: [
+      "One page with 9 buttons; each one triggers an effect and cleans up the previous one.",
+      "Stats overlay: FPS, active particles, pooled particles, and current state.",
+      "Use Spector to measure draw calls for each effect, and record them in a table.",
+      "Deploy to GitHub Pages (<code>vite build</code> → <code>dist</code>).",
+      "README: for each effect, what it is, which engine stages it touches, and its numbers.",
+      "Record a 30 s GIF or video for the README.",
+      "Practice: show the demo and explain one effect in 2 minutes, out loud.",
+    ],
+    insight: "This is where the theory becomes yours: for every effect you can now say what it costs (draw calls, passes, allocations) and why.",
+    verify: [
+      "The live link works on desktop and phone.",
+      "Every effect runs 20× in a row without a memory increase.",
+    ],
+    questions: [
+      "Walk me through the hardest effect you built.",
+      "What was the biggest performance mistake you found, and how did you fix it?",
+    ],
+    done: "A live link plus a README you can send to recruiters.",
+  },
+];
+
+/* =====================================================================
+   RENDER PAGE
+   ===================================================================== */
+const STORE_KEY = "particle-roadmap-v1";
+const state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+const fxById = Object.fromEntries(FX.map((f) => [f.id, f]));
+
+document.getElementById("bigpipe").innerHTML = STAGES.map(
+  (s) => `<div><b>${s.name}</b><small>${s.info}</small></div>`
+).join("");
+
+document.getElementById("daynav").innerHTML = DAYS.map(
+  (d) => `<a href="#day-${d.n}">Day ${d.n}</a>`
+).join("");
+
+document.getElementById("schedule").innerHTML = DAYS.map(
+  (d) => `<a class="sday" href="#day-${d.n}">
+    <div class="n">Day ${d.n}</div>
+    <div class="t">${d.title}</div>
+    <ul>${d.fx.map((id) => `<li>${fxById[id].title}</li>`).join("")}</ul>
+    <div class="p"><i id="dp-${d.n}"></i></div>
+  </a>`
+).join("");
+
+function pipeStrip(active) {
+  return `<div class="pipe">${STAGES.map(
+    (s) => `<span class="${active.includes(s.id) ? "on" : ""}">${s.name}</span>`
+  ).join("")}</div>`;
+}
+
+function card(f) {
+  const preview = f.pv
+    ? `<div class="preview"><canvas data-pv="${f.pv}"></canvas>
+         <div class="cap">Preview of the target look (Canvas 2D mock-up)</div></div>`
+    : `<div class="preview"><canvas data-pv="capstone"></canvas>
+         <div class="cap">What your demo page could look like</div></div>`;
+  return `
+  <article class="fx" id="fx-${f.id}">
+    <div class="fxhead">
+      <div class="num">${f.id <= 9 ? f.id : "★"}</div>
+      <h3>${f.title}</h3>
+      <div class="tags">${f.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+      <div class="count" id="cnt-${f.id}"></div>
+    </div>
+    <div class="top">
+      ${preview}
+      <div class="side">
+        <h4>The idea</h4><p>${f.idea}</p>
+        <h4>What you'll see</h4><p>${f.see}</p>
+        <h4>Engine stages you'll touch</h4>${pipeStrip(f.stages)}
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Steps</h4>
+        <ol class="steps">${f.steps.map(
+          (s, i) => `<li data-key="${f.id}-${i}"><span class="box"></span><span class="txt">${s}</span></li>`
+        ).join("")}</ol>
+      </div>
+      <div class="boxes">
+        <div class="card insight"><h4>Pixi internals</h4><p>${f.insight}</p></div>
+        <div class="card verify"><h4>Verify</h4><ul>${f.verify.map((v) => `<li>${v}</li>`).join("")}</ul></div>
+        <div class="card q"><h4>Interview questions</h4><ul>${f.questions.map((q) => `<li>${q}</li>`).join("")}</ul></div>
+        <div class="card done"><h4>Done when</h4><p>${f.done}</p></div>
+      </div>
+    </div>
+  </article>`;
+}
+
+document.getElementById("days").innerHTML = DAYS.map(
+  (d) => `<section class="day" id="day-${d.n}">
+    <div class="dayhead"><span class="n">DAY ${d.n}</span><h3>${d.title}</h3><span class="goal">${d.goal}</span></div>
+    ${d.fx.map((id) => card(fxById[id])).join("")}
+  </section>`
+).join("");
+
+function refresh() {
+  let total = 0, done = 0;
+  for (const f of FX) {
+    const n = f.steps.length;
+    const d = f.steps.filter((_, i) => state[`${f.id}-${i}`]).length;
+    total += n; done += d;
+    document.getElementById(`cnt-${f.id}`).textContent = `${d} / ${n} steps`;
+    document.getElementById(`fx-${f.id}`).classList.toggle("complete", d === n);
+  }
+  for (const day of DAYS) {
+    let n = 0, d = 0;
+    for (const id of day.fx) {
+      const f = fxById[id];
+      n += f.steps.length;
+      d += f.steps.filter((_, i) => state[`${id}-${i}`]).length;
+    }
+    document.getElementById(`dp-${day.n}`).style.width = `${(d / n) * 100}%`;
+  }
+  document.getElementById("progtxt").textContent = `${done} / ${total} steps`;
+  document.getElementById("progbar").style.width = `${(done / total) * 100}%`;
+  document.querySelectorAll("ol.steps li").forEach((li) =>
+    li.classList.toggle("done", !!state[li.dataset.key])
+  );
+}
+
+document.addEventListener("click", (e) => {
+  const li = e.target.closest("ol.steps li");
+  if (!li) return;
+  const k = li.dataset.key;
+  if (state[k]) delete state[k]; else state[k] = 1;
+  save(); refresh();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Clear all ticked steps?")) return;
+  for (const k of Object.keys(state)) delete state[k];
+  save(); refresh();
+});
+refresh();
+
+/* =====================================================================
+   PREVIEWS (Canvas 2D mock-ups)
+   ===================================================================== */
+const W = 640, H = 360, TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+const easeInCubic = (t) => t * t * t;
+const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+function glowSprite(r, g, b, size = 64) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const x = c.getContext("2d");
+  const gr = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
+  gr.addColorStop(0.4, `rgba(${r},${g},${b},0.45)`);
+  gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr;
+  x.fillRect(0, 0, size, size);
+  return c;
+}
+const GLOW_GOLD = glowSprite(255, 210, 110);
+const GLOW_WHITE = glowSprite(255, 255, 255);
+
+function bg(ctx, color = "#0d1122") { ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); }
+function hud(ctx, text, line = 0, color = "rgba(255,255,255,0.72)") {
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.font = "12px Consolas, monospace";
+  ctx.fillStyle = color;
+  ctx.fillText(text, 12, 22 + line * 16);
+}
+function drawCoin(ctx, x, y, r, flip, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(Math.max(0.1, Math.abs(Math.cos(flip))), 1);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU);
+  ctx.fillStyle = "#f5c542"; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = "#a8761c"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU);
+  ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffe79a"; ctx.stroke();
+  ctx.restore();
+}
+const SYM_COLORS = ["#d94848", "#3f7fd9", "#3fb85c", "#a557d6", "#e0a321", "#e06a21", "#1fb5b5", "#d63f9a"];
+const SYM_LABELS = ["A", "K", "Q", "J", "10", "9", "W", "S"];
+function drawTile(ctx, x, y, w, h, i, lit = 0, scale = 1) {
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = 0.45 + 0.55 * lit;
+  ctx.beginPath(); ctx.roundRect(-w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 12);
+  ctx.fillStyle = SYM_COLORS[i % SYM_COLORS.length]; ctx.fill();
+  if (lit > 0) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,215,122,${lit})`; ctx.stroke(); }
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 30px Arial Black, Arial";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(SYM_LABELS[i % SYM_LABELS.length], 0, 2);
+  ctx.restore();
+}
+function canvasPoint(canvas, e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+}
+
+const PV = {};
+
+/* 1 · Coin fountain */
+PV.coin = () => {
+  const coins = []; let acc = 0;
+  return {
+    step(ctx, dt) {
+      acc += dt;
+      const rate = 40;
+      while (acc > 1 / rate) {
+        acc -= 1 / rate;
+        const a = -Math.PI / 2 + rand(-0.44, 0.44), s = rand(430, 600);
+        coins.push({ x: W / 2, y: H + 12, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(7, 12), flip: rand(0, TAU), fs: rand(5, 11) });
+      }
+      bg(ctx);
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.flip += c.fs * dt;
+        if (c.y > H + 30) { coins.splice(i, 1); continue; }
+        drawCoin(ctx, c.x, c.y, c.r, c.flip);
+      }
+      hud(ctx, `coins alive: ${coins.length}   (stable = good)`);
+      hud(ctx, "vy += gravity*dt;  y += vy*dt", 1, "rgba(255,217,154,0.7)");
+    },
+  };
+};
+
+/* 2 · Click burst */
+PV.burst = (canvas) => {
+  const ps = [], rings = []; let timer = 0.3;
+  function burst(x, y) {
+    const n = 32, hue = rand(20, 60);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + rand(-0.08, 0.08), s = rand(280, 540);
+      ps.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, life: rand(0.5, 0.9), hue: hue + rand(-10, 10) });
+    }
+    rings.push({ x, y, age: 0 });
+  }
+  canvas.addEventListener("pointerdown", (e) => { const p = canvasPoint(canvas, e); burst(p.x, p.y); timer = 2.5; });
+  return {
+    step(ctx, dt) {
+      timer -= dt;
+      if (timer <= 0) { burst(rand(120, W - 120), rand(90, H - 90)); timer = 1.1; }
+      bg(ctx);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]; r.age += dt;
+        const t = r.age / 0.45;
+        if (t >= 1) { rings.splice(i, 1); continue; }
+        ctx.globalAlpha = 1 - t;
+        ctx.beginPath(); ctx.arc(r.x, r.y, easeOutQuad(t) * 80, 0, TAU);
+        ctx.lineWidth = 6 * (1 - t) + 1; ctx.strokeStyle = "#ffe7a8"; ctx.stroke();
+      }
+      const drag = Math.pow(0.03, dt);
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i]; p.age += dt;
+        const t = p.age / p.life;
+        if (t >= 1) { ps.splice(i, 1); continue; }
+        p.vx *= drag; p.vy *= drag; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = 1 - t;
+        ctx.lineWidth = lerp(3.5, 0.6, t);
+        ctx.strokeStyle = `hsl(${p.hue},100%,65%)`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.05, p.y - p.vy * 0.05); ctx.stroke();
+      }
+      hud(ctx, "click the preview  ·  angle = i/N * 2π  ·  v *= pow(0.03, dt)");
+    },
+  };
+};
+
+/* 3 · Pooled sparkles */
+PV.sparkles = () => {
+  const MAX = 1800, pool = [], active = [];
+  for (let i = 0; i < MAX; i++) pool.push({ x: 0, y: 0, age: 0, life: 1, s: 1, warm: 0 });
+  let acc = 0;
+  return {
+    step(ctx, dt) {
+      acc += dt;
+      const rate = 1500;
+      while (acc > 1 / rate) {
+        acc -= 1 / rate;
+        if (!pool.length) break;
+        const p = pool.pop();
+        p.x = rand(0, W); p.y = rand(0, H); p.age = 0; p.life = rand(0.6, 1.6); p.s = rand(1, 3.4); p.warm = Math.random();
+        active.push(p);
+      }
+      bg(ctx, "#0a0e1c");
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = active.length - 1; i >= 0; i--) {
+        const p = active[i]; p.age += dt;
+        const t = p.age / p.life;
+        if (t >= 1) { active[i] = active[active.length - 1]; active.pop(); pool.push(p); continue; }
+        const a = Math.sin(t * Math.PI), s = p.s * a;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.warm > 0.3 ? "#ffe2a0" : "#bfe9ff";
+        ctx.fillRect(p.x - s * 2, p.y - 0.5, s * 4, 1);
+        ctx.fillRect(p.x - 0.5, p.y - s * 2, 1, s * 4);
+        ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(10,14,28,0.75)"; ctx.fillRect(6, 6, 300, 56);
+      hud(ctx, `active: ${String(active.length).padStart(4)}   pooled: ${String(pool.length).padStart(4)}`);
+      hud(ctx, "new objects this frame: 0", 1, "rgba(74,222,128,0.9)");
+      hud(ctx, "dead → pool.push(p)   spawn → pool.pop()", 2, "rgba(255,217,154,0.7)");
+    },
+  };
+};
+
+/* 4 · Additive fire */
+PV.fire = () => {
+  const palette = [[255, 248, 215], [255, 214, 110], [255, 150, 45], [235, 80, 25], [150, 35, 15]].map((c) => glowSprite(...c));
+  const smokeTex = glowSprite(120, 120, 135);
+  const fire = [], smoke = []; let fa = 0, sa = 0, time = 0;
+  return {
+    step(ctx, dt) {
+      time += dt;
+      const baseX = W / 2, baseY = H - 46;
+      fa += dt; while (fa > 1 / 140) { fa -= 1 / 140; fire.push({ x: baseX + rand(-20, 20), y: baseY + rand(-4, 4), vx: rand(-20, 20), vy: rand(-170, -250), age: 0, life: rand(0.6, 1.1), s: rand(44, 74), seed: rand(0, TAU) }); }
+      sa += dt; while (sa > 1 / 16) { sa -= 1 / 16; smoke.push({ x: baseX + rand(-14, 14), y: baseY - 150, vx: rand(-12, 12), vy: rand(-50, -70), age: 0, life: rand(1.8, 2.6), s: rand(40, 60) }); }
+      bg(ctx, "#0b0c16");
+      // smoke: normal blend
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const p = smoke[i]; p.age += dt;
+        const t = p.age / p.life;
+        if (t >= 1) { smoke.splice(i, 1); continue; }
+        p.x += (p.vx + Math.sin(time + p.s) * 10) * dt; p.y += p.vy * dt;
+        const s = lerp(p.s, p.s * 2.4, t);
+        ctx.globalAlpha = 0.22 * Math.sin(t * Math.PI);
+        ctx.drawImage(smokeTex, p.x - s / 2, p.y - s / 2, s, s);
+      }
+      // fire: additive
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = fire.length - 1; i >= 0; i--) {
+        const p = fire[i]; p.age += dt;
+        const t = p.age / p.life;
+        if (t >= 1) { fire.splice(i, 1); continue; }
+        p.vy -= 40 * dt;
+        p.vx += Math.sin(p.age * 9 + p.seed) * 90 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const s = t < 0.2 ? lerp(p.s * 0.5, p.s, t / 0.2) : lerp(p.s, p.s * 0.25, (t - 0.2) / 0.8);
+        ctx.globalAlpha = (1 - t) * 0.85;
+        ctx.drawImage(palette[Math.min(4, Math.floor(t * 5))], p.x - s / 2, p.y - s / 2, s, s);
+      }
+      hud(ctx, "smoke: blendMode normal  → 1 draw call");
+      hud(ctx, "fire:  blendMode \"add\"   → 1 draw call", 1, "rgba(255,180,90,0.9)");
+    },
+  };
+};
+
+/* 5 · Coins to counter */
+PV.tocounter = () => {
+  const sym = { x: 150, y: 215, w: 112, h: 112 };
+  const target = { x: W - 118, y: 50 };
+  const coins = []; let balance = 1200, punch = 0, timer = 0.4, symPulse = 0;
+  function wave() {
+    symPulse = 1;
+    const sx = sym.x + sym.w / 2, sy = sym.y + sym.h / 2;
+    for (let i = 0; i < 18; i++) {
+      const a = rand(0, TAU), s = rand(180, 360);
+      coins.push({ phase: 0, x: sx, y: sy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, delay: 0.38 + i * 0.05, ft: 0, dur: rand(0.55, 0.8), flip: rand(0, TAU), p0: null, p1: null });
+    }
+  }
+  return {
+    step(ctx, dt) {
+      timer -= dt; if (timer <= 0) { wave(); timer = 3.8; }
+      punch = Math.max(0, punch - dt * 4); symPulse = Math.max(0, symPulse - dt * 1.5);
+      bg(ctx);
+      // symbol
+      drawTile(ctx, sym.x, sym.y, sym.w, sym.h, 4, 0.6 + symPulse * 0.4, 1 + Math.sin(symPulse * Math.PI) * 0.12);
+      ctx.font = "11px Consolas"; ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.textAlign = "center";
+      ctx.fillText("symbol (reel container)", sym.x + sym.w / 2, sym.y + sym.h + 18);
+      // counter
+      ctx.save();
+      ctx.translate(target.x, target.y);
+      ctx.scale(1 + punch * 0.22, 1 + punch * 0.22);
+      ctx.beginPath(); ctx.roundRect(-92, -26, 184, 52, 12);
+      ctx.fillStyle = "#1b2240"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(232,182,76,${0.5 + punch * 0.5})`; ctx.stroke();
+      ctx.fillStyle = "#8d95ad"; ctx.font = "10px Arial"; ctx.textAlign = "center"; ctx.fillText("BALANCE", 0, -8);
+      ctx.fillStyle = "#ffd77a"; ctx.font = "bold 20px Arial"; ctx.fillText(balance.toLocaleString("en-US"), 0, 15);
+      ctx.restore();
+      ctx.font = "11px Consolas"; ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.textAlign = "center";
+      ctx.fillText("counter (UI container)", target.x, target.y + 44);
+      ctx.textAlign = "left";
+      // coins
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i]; c.age += dt; c.flip += 9 * dt;
+        if (c.phase === 0) {
+          const d = Math.pow(0.004, dt); c.vx *= d; c.vy *= d; c.x += c.vx * dt; c.y += c.vy * dt;
+          if (c.age >= c.delay) {
+            c.phase = 1; c.p0 = { x: c.x, y: c.y };
+            c.p1 = { x: (c.x + target.x) / 2 + rand(-80, 40), y: Math.min(c.y, target.y) - rand(30, 110) + 160 * Math.random() };
+          }
+        } else {
+          c.ft += dt / c.dur;
+          const t = easeInCubic(Math.min(1, c.ft)), u = 1 - t;
+          // guide curve
+          ctx.globalAlpha = 0.12; ctx.strokeStyle = "#ffd77a"; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+          ctx.beginPath(); ctx.moveTo(c.p0.x, c.p0.y); ctx.quadraticCurveTo(c.p1.x, c.p1.y, target.x, target.y); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+          c.x = u * u * c.p0.x + 2 * u * t * c.p1.x + t * t * target.x;
+          c.y = u * u * c.p0.y + 2 * u * t * c.p1.y + t * t * target.y;
+          if (c.ft >= 1) { coins.splice(i, 1); balance += 25; punch = 1; continue; }
+        }
+        drawCoin(ctx, c.x, c.y, 9, c.flip);
+      }
+      hud(ctx, "P = (1-t)²·P0 + 2(1-t)t·P1 + t²·P2");
+      hud(ctx, "target = fxLayer.toLocal(counter.toGlobal(0,0))", 1, "rgba(255,217,154,0.7)");
+    },
+  };
+};
+
+/* 6 · Win-line tracer */
+PV.tracer = () => {
+  const cols = 5, rows = 3, cw = 92, ch = 92, ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2 + 8;
+  let grid, path, segs, total, d, hold, lit, sparks = [], lastEmit;
+  function reset() {
+    grid = Array.from({ length: cols * rows }, () => Math.floor(rand(0, 8)));
+    let r = 1; const rowsPath = [];
+    for (let c = 0; c < cols; c++) { if (c > 0) r = clamp(r + Math.round(rand(-1.4, 1.4)), 0, 2); rowsPath.push(r); }
+    const winSym = Math.floor(rand(0, 8));
+    path = rowsPath.map((rr, c) => { grid[rr * cols + c] = winSym; return { x: ox + c * cw + cw / 2, y: oy + rr * ch + ch / 2, c, r: rr }; });
+    segs = []; total = 0;
+    for (let i = 1; i < path.length; i++) { const L = Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y); segs.push(L); total += L; }
+    d = -40; hold = 0; lit = new Array(cols).fill(-1); lastEmit = 0;
+  }
+  function pointAt(dist) {
+    dist = clamp(dist, 0, total);
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i]) { const t = dist / segs[i]; return { x: lerp(path[i].x, path[i + 1].x, t), y: lerp(path[i].y, path[i + 1].y, t) }; }
+      dist -= segs[i];
+    }
+    return path[path.length - 1];
+  }
+  function distOf(k) { let s = 0; for (let i = 0; i < k; i++) s += segs[i]; return s; }
+  reset();
+  let time = 0;
+  return {
+    step(ctx, dt) {
+      time += dt;
+      const speed = 430;
+      if (d < total) d += speed * dt; else { hold += dt; if (hold > 1.2) reset(); }
+      // events when passing points
+      for (let k = 0; k < path.length; k++) if (lit[k] < 0 && d >= distOf(k)) lit[k] = time;
+      const head = pointAt(d);
+      // spawn sparks by distance
+      while (d > 0 && lastEmit < Math.min(d, total)) {
+        const p = pointAt(lastEmit);
+        sparks.push({ x: p.x, y: p.y, vx: rand(-60, 60), vy: rand(-60, 60), age: 0, life: rand(0.35, 0.7) });
+        lastEmit += 7;
+      }
+      bg(ctx);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const onPath = path[c].r === r && lit[c] >= 0;
+        const k = onPath ? time - lit[c] : 99;
+        const sc = onPath ? 1 + Math.max(0, 0.16 * Math.sin(Math.min(k * 9, Math.PI))) : 1;
+        drawTile(ctx, ox + c * cw, oy + r * ch, cw, ch, grid[r * cols + c], onPath ? 1 : 0.15, sc);
+      }
+      ctx.globalCompositeOperation = "lighter";
+      // trail line
+      if (d > 0) {
+        ctx.globalAlpha = 0.35; ctx.strokeStyle = "#ffcf6a"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+        let acc = 0;
+        for (let i = 0; i < segs.length; i++) { if (acc + segs[i] < d) ctx.lineTo(path[i + 1].x, path[i + 1].y); acc += segs[i]; }
+        ctx.lineTo(head.x, head.y); ctx.stroke();
+      }
+      const drag = Math.pow(0.05, dt);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.age += dt; const t = p.age / p.life;
+        if (t >= 1) { sparks.splice(i, 1); continue; }
+        p.vx *= drag; p.vy *= drag; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = 1 - t; const s = lerp(14, 3, t);
+        ctx.drawImage(GLOW_GOLD, p.x - s / 2, p.y - s / 2, s, s);
+      }
+      if (d > 0 && d < total) {
+        ctx.globalAlpha = 1;
+        ctx.drawImage(GLOW_GOLD, head.x - 40, head.y - 40, 80, 80);
+        ctx.drawImage(GLOW_WHITE, head.x - 14, head.y - 14, 28, 28);
+      }
+      hud(ctx, "d += speed*dt → find segment → lerp   (constant speed)");
+      hud(ctx, "sparks every 7 px travelled, not every frame", 1, "rgba(255,217,154,0.7)");
+    },
+  };
+};
+
+/* 7 · Fireworks */
+PV.fireworks = () => {
+  const rockets = [], sparks = []; let timer = 0.2, first = true;
+  function explode(x, y, hue) {
+    const n = 72;
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), s = Math.sqrt(Math.random()) * rand(150, 210);
+      sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, life: rand(0.9, 1.5), hue: hue + rand(-15, 15), size: 2.2, g: 120, crackle: Math.random() < 0.3, kind: "spark" });
+    }
+  }
+  function crackle(x, y) {
+    for (let i = 0; i < 5; i++) { const a = rand(0, TAU), s = rand(40, 90); sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, life: rand(0.15, 0.3), hue: 0, size: 1.6, g: 0, white: true, kind: "crackle" }); }
+  }
+  return {
+    step(ctx, dt) {
+      timer -= dt;
+      if (timer <= 0) { rockets.push({ x: rand(110, W - 110), y: H + 4, vx: rand(-30, 30), vy: rand(-380, -320), hue: rand(0, 360) }); timer = rand(0.45, 0.95); }
+      if (first) { bg(ctx); first = false; }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(13,17,34,0.24)"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.vy += 280 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+        sparks.push({ x: r.x, y: r.y, vx: rand(-15, 15), vy: rand(10, 40), age: 0, life: rand(0.25, 0.5), hue: 35, size: 1.6, g: 60, kind: "trail" });
+        ctx.globalAlpha = 1; ctx.drawImage(GLOW_WHITE, r.x - 6, r.y - 6, 12, 12);
+        if (r.vy >= -20) { explode(r.x, r.y, r.hue); rockets.splice(i, 1); }
+      }
+      const drag = Math.pow(0.35, dt);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.age += dt; const t = p.age / p.life;
+        if (t >= 1) { if (p.crackle) crackle(p.x, p.y); sparks.splice(i, 1); continue; }
+        p.vx *= drag; p.vy = p.vy * drag + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = (1 - t);
+        ctx.fillStyle = p.white ? "#ffffff" : `hsl(${p.hue},100%,${lerp(75, 55, t)}%)`;
+        const s = p.size;
+        ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(13,17,34,0.8)"; ctx.fillRect(6, 6, 330, 40);
+      hud(ctx, "rocket.onDeath → burst emitter (72 sparks)");
+      hud(ctx, "spark.onDeath (30%) → crackle emitter", 1, "rgba(255,217,154,0.75)");
+    },
+  };
+};
+
+/* 8 · Dissolve */
+PV.dissolve = () => {
+  const S = 180, B = 4, N = S / B;
+  const src = document.createElement("canvas"); src.width = src.height = S;
+  const g = src.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 0, S); grd.addColorStop(0, "#f6cf63"); grd.addColorStop(1, "#b8781f");
+  g.beginPath(); g.roundRect(6, 6, S - 12, S - 12, 26); g.fillStyle = grd; g.fill();
+  g.lineWidth = 6; g.strokeStyle = "#fff2c2"; g.stroke();
+  g.font = "bold 110px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.lineWidth = 10; g.strokeStyle = "#5a1010"; g.strokeText("A", S / 2, S / 2 + 6);
+  g.fillStyle = "#d63232"; g.fillText("A", S / 2, S / 2 + 6);
+
+  // value noise
+  function layer(res) {
+    const pts = Array.from({ length: (res + 1) * (res + 1) }, () => Math.random());
+    const sm = (t) => t * t * (3 - 2 * t);
+    return (u, v) => {
+      const x = u * res, y = v * res, x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0);
+      const a = pts[y0 * (res + 1) + x0], b = pts[y0 * (res + 1) + x0 + 1], c = pts[(y0 + 1) * (res + 1) + x0], d = pts[(y0 + 1) * (res + 1) + x0 + 1];
+      return lerp(lerp(a, b, fx), lerp(c, d, fx), fy);
+    };
+  }
+  const n1 = layer(4), n2 = layer(9), n3 = layer(18);
+  const noise = new Float32Array(N * N); let mn = 1, mx = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = (x + 0.5) / N, v = (y + 0.5) / N;
+    const val = n1(u, v) * 0.55 + n2(u, v) * 0.3 + n3(u, v) * 0.15;
+    noise[y * N + x] = val; mn = Math.min(mn, val); mx = Math.max(mx, val);
+  }
+  for (let i = 0; i < noise.length; i++) noise[i] = (noise[i] - mn) / (mx - mn);
+  const nc = document.createElement("canvas"); nc.width = nc.height = N;
+  const nctx = nc.getContext("2d"); const img = nctx.createImageData(N, N);
+  for (let i = 0; i < noise.length; i++) { const v = noise[i] * 255; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+  nctx.putImageData(img, 0, 0);
+
+  const embers = []; let time = 0;
+  return {
+    step(ctx, dt) {
+      time += dt;
+      const cyc = time % 4.4;
+      const th = cyc < 0.7 ? -0.05 : cyc < 3.4 ? lerp(-0.05, 1.06, (cyc - 0.7) / 2.7) : 1.06;
+      bg(ctx);
+      const tx = W / 2 - S / 2 + 60, ty = H / 2 - S / 2 + 6;
+      // noise texture preview
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(nc, 40, H / 2 - 60, 120, 120);
+      ctx.imageSmoothingEnabled = true;
+      ctx.strokeStyle = "#2a3354"; ctx.lineWidth = 1; ctx.strokeRect(40, H / 2 - 60, 120, 120);
+      ctx.font = "11px Consolas"; ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.textAlign = "center";
+      ctx.fillText("uNoise (texture)", 100, H / 2 + 78);
+      ctx.textAlign = "left";
+      // dissolve
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const n = noise[y * N + x];
+        if (n < th) continue;
+        const e = n - th, dx = tx + x * B, dy = ty + y * B;
+        if (e < 0.02) { ctx.fillStyle = "#fff4c0"; ctx.fillRect(dx, dy, B, B); if (Math.random() < 0.012) embers.push({ x: dx, y: dy, vx: rand(-20, 20), vy: rand(-90, -40), age: 0, life: rand(0.6, 1.2) }); }
+        else if (e < 0.06) { ctx.fillStyle = "#ff8a1c"; ctx.fillRect(dx, dy, B, B); }
+        else ctx.drawImage(src, x * B, y * B, B, B, dx, dy, B, B);
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const p = embers[i]; p.age += dt; const t = p.age / p.life;
+        if (t >= 1) { embers.splice(i, 1); continue; }
+        p.vx += Math.sin(p.age * 6 + i) * 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = 1 - t; const s = lerp(12, 4, t);
+        ctx.drawImage(GLOW_GOLD, p.x - s / 2, p.y - s / 2, s, s);
+      }
+      hud(ctx, `uThreshold = ${clamp(th, 0, 1).toFixed(2)}`);
+      hud(ctx, "if (noise < uThreshold) discard;", 1, "rgba(255,217,154,0.75)");
+      hud(ctx, "edge = smoothstep(uThreshold, uThreshold + 0.05, noise)", 2, "rgba(167,139,250,0.9)");
+    },
+  };
+};
+
+/* 9 · Big win */
+PV.bigwin = (canvas) => {
+  const DUR = 8, OUT = 6.6;
+  let t = 0, coins = [], sparks = [], shake = 0, slam = 0, lastTier = -1;
+  const grid = Array.from({ length: 15 }, () => Math.floor(rand(0, 8)));
+  canvas.addEventListener("pointerdown", () => { if (t < OUT) t = OUT; });
+  function fireworks(x, y, hue) {
+    for (let i = 0; i < 60; i++) { const a = rand(0, TAU), s = Math.sqrt(Math.random()) * 220; sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, life: rand(0.7, 1.2), hue: hue + rand(-15, 15) }); }
+  }
+  const TIERS = [{ name: "BIG WIN", hue: 45 }, { name: "MEGA WIN", hue: 300 }, { name: "EPIC WIN", hue: 185 }];
+  return {
+    step(ctx, dt) {
+      t += dt;
+      if (t >= DUR) { t = 0; coins = []; sparks = []; lastTier = -1; shake = 0; slam = 0; }
+      const countP = clamp((t - 0.6) / 5.2, 0, 1);
+      const value = Math.floor(12500 * easeOutQuad(countP));
+      const tier = t < 0.3 ? -1 : countP < 0.4 ? 0 : countP < 0.78 ? 1 : 2;
+      if (tier !== lastTier && tier >= 0) {
+        lastTier = tier; slam = 1; shake = tier === 0 ? 8 : 14;
+        if (tier > 0) { fireworks(rand(120, 220), rand(80, 150), TIERS[tier].hue); fireworks(rand(W - 220, W - 120), rand(80, 150), TIERS[tier].hue); }
+      }
+      const outA = t > OUT ? clamp(1 - (t - OUT) / 0.9, 0, 1) : 1;
+      shake = Math.max(0, shake - dt * 30); slam = Math.max(0, slam - dt * 2.2);
+      // coin rain
+      if (t > 0.6 && t < OUT) for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) coins.push({ x: rand(20, W - 20), y: -20, vx: rand(-30, 30), vy: rand(50, 140), flip: rand(0, TAU), r: rand(7, 11) });
+
+      ctx.save();
+      if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      bg(ctx);
+      for (let i = 0; i < 15; i++) drawTile(ctx, 100 + (i % 5) * 88, 50 + Math.floor(i / 5) * 88, 88, 88, grid[i], 0.5);
+      // dim
+      const dim = clamp(t / 0.4, 0, 1) * 0.72 * outA;
+      ctx.globalAlpha = 1; ctx.fillStyle = `rgba(4,6,14,${dim})`; ctx.fillRect(-20, -20, W + 40, H + 40);
+      // shockwave
+      if (t > 0.25 && t < 1.1) {
+        const p = (t - 0.25) / 0.85;
+        ctx.globalAlpha = 1 - p; ctx.lineWidth = 16 * (1 - p) + 2; ctx.strokeStyle = "#ffe7a8";
+        ctx.beginPath(); ctx.arc(W / 2, H / 2 - 20, easeOutQuad(p) * 420, 0, TAU); ctx.stroke();
+      }
+      // coins
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i]; c.vy += 320 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.flip += 8 * dt;
+        if (c.y > H + 20) { coins.splice(i, 1); continue; }
+        drawCoin(ctx, c.x, c.y, c.r, c.flip, outA);
+      }
+      // fireworks
+      ctx.globalCompositeOperation = "lighter";
+      const drag = Math.pow(0.3, dt);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.age += dt; const k = p.age / p.life;
+        if (k >= 1) { sparks.splice(i, 1); continue; }
+        p.vx *= drag; p.vy = p.vy * drag + 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = (1 - k) * outA; ctx.fillStyle = `hsl(${p.hue},100%,68%)`; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      // title + counter
+      if (t > 0.3) {
+        const ip = clamp((t - 0.3) / 0.45, 0, 1);
+        const sc = lerp(3, 1, easeOutBack(ip)) + slam * 0.18 + Math.sin(t * 4) * 0.02;
+        const tierInfo = TIERS[Math.max(0, tier)];
+        ctx.save();
+        ctx.translate(W / 2, H / 2 - 30); ctx.scale(sc, sc);
+        ctx.globalAlpha = clamp(ip * 2, 0, 1) * outA;
+        ctx.font = "900 54px Arial Black, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const tg = ctx.createLinearGradient(0, -30, 0, 30);
+        tg.addColorStop(0, "#fff6d0"); tg.addColorStop(0.5, `hsl(${tierInfo.hue},95%,60%)`); tg.addColorStop(1, `hsl(${tierInfo.hue},85%,35%)`);
+        ctx.lineWidth = 8; ctx.strokeStyle = "#1a0f02"; ctx.strokeText(tierInfo.name, 0, 0);
+        ctx.fillStyle = tg; ctx.fillText(tierInfo.name, 0, 0);
+        ctx.restore();
+        ctx.globalAlpha = outA;
+        ctx.font = "bold 40px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 6; ctx.strokeStyle = "#1a0f02"; ctx.strokeText(value.toLocaleString("en-US"), W / 2, H / 2 + 45);
+        ctx.fillStyle = "#ffd77a"; ctx.fillText(value.toLocaleString("en-US"), W / 2, H / 2 + 45);
+      }
+      // flash
+      if (t > 0.25 && t < 0.6) { ctx.globalAlpha = 1 - (t - 0.25) / 0.35; ctx.fillStyle = "#fff"; ctx.fillRect(-20, -20, W + 40, H + 40); }
+      ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const phase = t < 0.6 ? "INTRO" : t < OUT ? (slam > 0.3 && tier > 0 ? "TIER_UP" : "COUNTING") : "OUTRO";
+      hud(ctx, `state: ${phase}`, 0, "rgba(74,222,128,0.95)");
+      hud(ctx, "click to skip → timeline.seek(\"outro\")", 1);
+    },
+  };
+};
+
+/* ★ · Capstone */
+PV.capstone = () => {
+  const names = ["Fountain", "Burst", "Sparkles", "Fire", "To counter", "Tracer", "Fireworks", "Dissolve", "Big Win"];
+  const ps = []; let active = 0, timer = 0, time = 0, fps = 60;
+  return {
+    step(ctx, dt) {
+      time += dt; timer -= dt; fps = lerp(fps, 1 / Math.max(dt, 0.001), 0.05);
+      if (timer <= 0) { active = (active + 1) % names.length; timer = 1.6; }
+      if (Math.random() < dt * 60) ps.push({ x: 360 + rand(-40, 40), y: 210, vx: rand(-120, 120), vy: rand(-260, -120), age: 0, life: rand(0.6, 1.2) });
+      bg(ctx);
+      // sidebar buttons
+      for (let i = 0; i < names.length; i++) {
+        const y = 22 + i * 36, on = i === active;
+        ctx.beginPath(); ctx.roundRect(16, y, 150, 28, 8);
+        ctx.fillStyle = on ? "#e8b64c" : "#161c33"; ctx.fill();
+        ctx.strokeStyle = on ? "#ffd77a" : "#2a3354"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = on ? "#1a1205" : "#c9cee0"; ctx.font = "12px Segoe UI, Arial"; ctx.fillText(`${i + 1}. ${names[i]}`, 28, y + 18);
+      }
+      // stage
+      ctx.beginPath(); ctx.roundRect(184, 22, 440, 316, 12); ctx.fillStyle = "#0a0e1c"; ctx.fill(); ctx.strokeStyle = "#2a3354"; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(184, 22, 440, 316, 12); ctx.clip();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i]; p.age += dt; const k = p.age / p.life;
+        if (k >= 1) { ps.splice(i, 1); continue; }
+        p.vy += 400 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = 1 - k; const s = lerp(18, 4, k);
+        ctx.drawImage(GLOW_GOLD, p.x - s / 2, p.y - s / 2, s, s);
+      }
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      ctx.font = "bold 16px Segoe UI, Arial"; ctx.fillStyle = "#e7e9f2"; ctx.textAlign = "center";
+      ctx.fillText(names[active], 404, 300); ctx.textAlign = "left";
+      // stats overlay
+      ctx.beginPath(); ctx.roundRect(470, 32, 144, 76, 8); ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fill();
+      ctx.font = "11px Consolas"; ctx.fillStyle = "#4ade80";
+      ctx.fillText(`FPS       ${Math.round(fps)}`, 480, 50);
+      ctx.fillStyle = "#e7e9f2";
+      ctx.fillText(`active    ${ps.length}`, 480, 66);
+      ctx.fillText(`pooled    ${Math.max(0, 200 - ps.length)}`, 480, 82);
+      ctx.fillText(`state     PLAYING`, 480, 98);
+    },
+  };
+};
+
+/* ---------- run loop: only animate visible previews ---------- */
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const runs = [];
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target._run.visible = e.isIntersecting;
+}, { threshold: 0.05 });
+
+document.querySelectorAll("canvas[data-pv]").forEach((c) => {
+  c.width = W * DPR; c.height = H * DPR;
+  const run = { c, ctx: c.getContext("2d"), inst: PV[c.dataset.pv](c), visible: false };
+  c._run = run; runs.push(run); io.observe(c);
+});
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  for (const r of runs) {
+    if (!r.visible) continue;
+    r.ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    r.ctx.save();
+    r.inst.step(r.ctx, dt);
+    r.ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
