@@ -1,12 +1,17 @@
-import { Application, Container } from "pixi.js";
+import { Application, Assets, Container } from "pixi.js";
 import { DESIGN } from "./config.js";
+import { createFountain, founTainUpdate } from "./coin_fountain.js";
 
 async function boot() {
+  await Assets.init({ basePath: "assets/" });
+  await Assets.load("coin.png");
   const app = new Application();
 
   await app.init({
     background: "#000000",
-    resizeTo: window,
+    // resizeTo: window,
+    width: 1920,
+    height: 1080,
     antialias: true,
     autoDensity: true,
     resolution: Math.min(window.devicePixelRatio, 2),
@@ -20,6 +25,8 @@ async function boot() {
   // Everything goes in here, laid out in DESIGN space (1920x1080).
   const root = new Container();
   app.stage.addChild(root);
+
+  createFountain(Assets.get("coin.png"), app);
 
   // Scale root to fit the window and keep it centered.
   const resize = () => {
@@ -35,6 +42,7 @@ async function boot() {
 
   app.ticker.add((ticker) => {
     const dt = ticker.deltaMS / 1000;
+    founTainUpdate(dt);
   });
 }
 
