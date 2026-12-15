@@ -1,6 +1,7 @@
 import { Application, Assets, Container } from "pixi.js";
 import { DESIGN } from "./config.js";
 import { createFountain, founTainUpdate } from "./coin_fountain.js";
+import { createBurst, createStageClickable, updateBurst } from "./click_burst.js";
 
 async function boot() {
   await Assets.init({ basePath: "assets/" });
@@ -26,8 +27,9 @@ async function boot() {
   const root = new Container();
   app.stage.addChild(root);
 
-  createFountain(Assets.get("coin.png"), app);
-
+  // createFountain(Assets.get("coin.png"), app);
+  createBurst(app);
+  createStageClickable(app)
   // Scale root to fit the window and keep it centered.
   const resize = () => {
     const scale = Math.min(window.innerWidth / DESIGN.width, window.innerHeight / DESIGN.height);
@@ -42,7 +44,8 @@ async function boot() {
 
   app.ticker.add((ticker) => {
     const dt = ticker.deltaMS / 1000;
-    founTainUpdate(dt);
+    // founTainUpdate(dt);
+    updateBurst(dt);
   });
 }
 
