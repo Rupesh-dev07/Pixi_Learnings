@@ -2,6 +2,8 @@ import { Application, Assets, Container } from "pixi.js";
 import { DESIGN } from "./config.js";
 import { createFountain, founTainUpdate } from "./coin_fountain.js";
 import { createBurst, createStageClickable, updateBurst } from "./click_burst.js";
+import { createStats } from "./stats.js";
+import { additiveFire, updateFire } from "./additive_fire.js";
 
 async function boot() {
   await Assets.init({ basePath: "assets/" });
@@ -23,6 +25,9 @@ async function boot() {
   // Lets the PixiJS DevTools browser extension find the app.
   globalThis.__PIXI_APP__ = app;
 
+  // FPS, draw calls, objects, memory. Press ` to show/hide.
+  createStats(app);
+
   // Everything goes in here, laid out in DESIGN space (1920x1080).
   const root = new Container();
   app.stage.addChild(root);
@@ -30,6 +35,7 @@ async function boot() {
   // createFountain(Assets.get("coin.png"), app);
   createBurst(app);
   createStageClickable(app)
+  additiveFire(app);
   // Scale root to fit the window and keep it centered.
   const resize = () => {
     const scale = Math.min(window.innerWidth / DESIGN.width, window.innerHeight / DESIGN.height);
@@ -46,6 +52,7 @@ async function boot() {
     const dt = ticker.deltaMS / 1000;
     // founTainUpdate(dt);
     updateBurst(dt);
+    updateFire(dt)
   });
 }
 

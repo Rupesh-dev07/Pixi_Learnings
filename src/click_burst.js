@@ -29,7 +29,7 @@ function spawnBurst(x, y) {
         sprite.position.set(x, y);
         sprite.rotation = angle;
         sprite.tint = COLORS[Math.floor(Math.random() * COLORS.length)];
-        sparks.push({ sprite, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: randomNum(0.2, 0.6), })
+        sparks.push({ sprite, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: randomNum(0.3, 0.6), })
         bContainer.addChild(sprite);
     }
 }
